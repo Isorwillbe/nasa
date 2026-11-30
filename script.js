@@ -308,7 +308,7 @@ function pad(w,h,f){
 }
 function smoke(x,y,t){for(let i=0;i<12;i++){ctx.fillStyle="rgba(214,224,211,"+Math.max(.02,.22-i*.012)+")";ctx.beginPath();ctx.arc(x+Math.sin(t*.7+i*1.8)*(8+i*2),y+i*4,6+i*1.5,0,6.28);ctx.fill();}}
 function drawBooster(x,y,drop,side){ctx.save();ctx.translate(x,y);ctx.rotate(side*.05+drop*side*.18);ctx.fillStyle="#dfe8df";ctx.fillRect(-8,-26,16,78);ctx.fillStyle="#ef785c";ctx.fillRect(-8,22,16,10);if(sim.launched&&!sim.boosters){ctx.fillStyle="#ffd477";ctx.beginPath();ctx.moveTo(-5,52);ctx.lineTo(0,78);ctx.lineTo(5,52);ctx.fill();}ctx.restore();}
-+function drawHighDetailRocketTexture(){
+function drawHighDetailRocketTexture(){
   ctx.save();
   ctx.globalAlpha=.22;
   ctx.strokeStyle="#243b45";
@@ -383,40 +383,42 @@ function gibs(a){
 function explosion(){const p=Math.min(1,sim.explosionTime/1.8),a=1-Math.max(0,Math.min(1,(sim.explosionTime-2.2)/3.6)),f=cameraFrame();crashSmoke(sim.explosionX,sim.groundImpact?f.horizon-14:sim.explosionY+6,sim.time+2,Math.min(1,p*2.4)*a);gibs(advancedOptions.highPerformance||advancedOptions.persistentGibs?1:a);ctx.save();ctx.globalAlpha=a;if(sim.groundImpact&&p>=1){ctx.fillStyle="rgba(1,9,16,.8)";ctx.beginPath();ctx.ellipse(sim.explosionX,f.horizon+5,56,16,0,0,6.28);ctx.fill();}const g=ctx.createRadialGradient(sim.explosionX,sim.explosionY,2,sim.explosionX,sim.explosionY,24+p*72);g.addColorStop(0,"rgba(255,244,187,.95)");g.addColorStop(.3,"rgba(239,120,92,.8)");g.addColorStop(1,"rgba(239,120,92,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(sim.explosionX,sim.explosionY,24+p*72,0,6.28);ctx.fill();sim.particles.forEach(q=>{ctx.globalAlpha=q.alpha*a;ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.size,0,6.28);ctx.fill();});ctx.restore();}
 function planet(w){if(!["cruise","landing","arrived"].includes(sim.phase))return;const d=dest(),x=w*.78,y=92,r=d.radius*(sim.phase==="arrived"?1:.78);ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(x,y,r,0,6.28);ctx.fill();ctx.fillStyle="#dcece2";ctx.font="600 11px DM Sans";ctx.fillText(d.label,x-r,y+r+18);}
 function draw(){const w=canvas.clientWidth||840,h=canvas.clientHeight||450,dpr=window.devicePixelRatio||1;if(canvas.width!==Math.floor(w*dpr)){canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}const f=cameraFrame();ctx.clearRect(0,0,w,h);sky(w,h,f);speedLines(w,h);planet(w);pad(w,h,f);if(!sim.exploded){const p=rocketPosition();if(sim.launched)smoke(p.x,p.y+65,sim.time);drawRocket(p.x,p.y,sim.launched);}else explosion();ctx.fillStyle="rgba(220,235,224,.82)";ctx.font="600 10px DM Sans";ctx.fillText(devTestMode?"DEV FLIGHT MODEL":"MISSION FLIGHT MODEL",w-178,24);}
-function updateFlightControls(){const b=$("#fast-forward");b.disabled=!sim.launched||sim.exploded||sim.phase==="arrived";b.querySelector(".fast-forward-label").textContent=b.getAttribute("aria-pressed")==="true"?"Fast forward engaged · 3x":"Fast forward";}
+function updateFlightControls(){const b=$("#fast-forward");if(!b)return;b.disabled=!sim.launched||sim.exploded||sim.phase==="arrived";const label=b.querySelector(".fast-forward-label");if(label)label.textContent=b.getAttribute("aria-pressed")==="true"?"Fast forward engaged · 3x":"Fast forward";}
 
 function setAdvancedPanel(open){const panel=$("#advanced-options");if(panel)panel.hidden=!open;}
+function listen(node,event,handler){if(node)node.addEventListener(event,handler);}
+function listenAll(selector,event,handler){$$(selector).forEach(node=>listen(node,event,handler));}
 const advancedClose=$("#advanced-close"),highPerformanceToggle=$("#high-performance-toggle"),persistentGibsToggle=$("#persistent-gibs-toggle"),screamingToggle=$("#screaming-toggle");
-if(advancedClose)advancedClose.addEventListener("click",()=>setAdvancedPanel(false));
-if(highPerformanceToggle)highPerformanceToggle.addEventListener("change",e=>{advancedOptions.highPerformance=e.target.checked;if(e.target.checked)advancedOptions.persistentGibs=true;if(persistentGibsToggle)persistentGibsToggle.checked=advancedOptions.persistentGibs;toast(e.target.checked?"High performance mode on":"High performance mode off");});
-if(persistentGibsToggle)persistentGibsToggle.addEventListener("change",e=>{advancedOptions.persistentGibs=e.target.checked;toast(e.target.checked?"Gibs will persist":"Gibs will fade normally");});
-if(screamingToggle)screamingToggle.addEventListener("change",e=>{advancedOptions.screaming=e.target.checked;if(!e.target.checked)stopNoseDiveScream();toast(e.target.checked?"Descent screaming on":"Descent screaming off");});
-document.addEventListener("keydown",e=>{if(e.key==="~"||e.code==="Backquote"&&e.shiftKey){e.preventDefault();setAdvancedPanel($("#advanced-options").hidden);}});
-$(".subject-card").forEach(c=>c.addEventListener("click",()=>openActivity(c.dataset.subject)));
-$("#continue-button").addEventListener("click",()=>$("#subjects").scrollIntoView({behavior:"smooth"}));
-$("#overview-button").addEventListener("click",()=>$("#journey").scrollIntoView({behavior:"smooth"}));
-$("#lesson-cta").addEventListener("click",()=>revealLab(true,false));
-$("#modal-close").addEventListener("click",closeActivity);
-modal.addEventListener("click",e=>{if(e.target===modal)closeActivity();});
-content.addEventListener("click",e=>{const b=e.target.closest(".activity-option");if(!b)return;$$(".activity-option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selectedAnswer=Number(b.dataset.answer);next.disabled=false;feedback.textContent="Answer selected. Check your reasoning, then submit.";});
-next.addEventListener("click",checkQuestion);
-$("#sound-toggle").addEventListener("click",e=>{soundEnabled=!soundEnabled;e.currentTarget.setAttribute("aria-pressed",String(soundEnabled));if(!soundEnabled)stopNoseDiveScream();toast(soundEnabled?"Mission sounds on":"Sound muted");});
-$$("[data-color]").forEach(b=>b.addEventListener("click",()=>{$$("[data-color]").forEach(x=>{x.classList.remove("selected");x.setAttribute("aria-pressed","false");});b.classList.add("selected");b.setAttribute("aria-pressed","true");config.hullColor=b.dataset.color;resetSimulation();}));
-$$("[data-fin]").forEach(b=>b.addEventListener("click",()=>{$$("[data-fin]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");config.fin=b.dataset.fin;resetSimulation();}));
-$$("[data-nose]").forEach(b=>b.addEventListener("click",()=>{$$("[data-nose]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");config.nose=b.dataset.nose;resetSimulation();}));
-$$("[data-config]").forEach(s=>s.addEventListener("change",e=>{config[e.target.dataset.config]=e.target.value;resetSimulation();}));
-$("#mission-target").addEventListener("change",e=>{config.destination=e.target.value;$("#destination-readout").textContent="Target: "+dest().label+" · "+dest().distance;resetSimulation();});
-$("#engine-select").addEventListener("change",e=>{config.engine=e.target.value;resetSimulation();});
-$("#payload-range").addEventListener("input",e=>{config.payload=Number(e.target.value);updateBuild();resetSimulation();});
-$$("[data-upgrade]").forEach(i=>{const t=i.dataset.upgrade;i.querySelector(".upgrade-buy").addEventListener("click",()=>buyUpgrade(t));i.querySelector(".upgrade-refund").addEventListener("click",()=>refundUpgrade(t));});
-$("#launch-button").addEventListener("click",launchRocket);
-$("#reset-flight").addEventListener("click",resetSimulation);
-$("#fast-forward").addEventListener("click",e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));updateFlightControls();});
-$("#devtest-button").addEventListener("click",()=>{revealLab(true,true);toast("Developer launch test unlocked");});
-canvas.addEventListener("click",e=>{if(!sim.launched||sim.exploded)return;const r=canvas.getBoundingClientRect(),p=rocketPosition();if(Math.hypot(e.clientX-r.left-p.x,e.clientY-r.top-p.y)<58)triggerExplosion(false);});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.hidden)closeActivity();});
-document.addEventListener("click",e=>{if(e.target.closest("button,a")&&soundEnabled)audio(clickSound);});
-window.addEventListener("resize",draw);
-$("#destination-readout").textContent="Target: "+dest().label+" · "+dest().distance;
+listen(advancedClose,"click",()=>setAdvancedPanel(false));
+listen(highPerformanceToggle,"change",e=>{advancedOptions.highPerformance=e.target.checked;if(e.target.checked)advancedOptions.persistentGibs=true;if(persistentGibsToggle)persistentGibsToggle.checked=advancedOptions.persistentGibs;toast(e.target.checked?"High performance mode on":"High performance mode off");});
+listen(persistentGibsToggle,"change",e=>{advancedOptions.persistentGibs=e.target.checked;toast(e.target.checked?"Gibs will persist":"Gibs will fade normally");});
+listen(screamingToggle,"change",e=>{advancedOptions.screaming=e.target.checked;if(!e.target.checked)stopNoseDiveScream();toast(e.target.checked?"Descent screaming on":"Descent screaming off");});
+listen(document,"keydown",e=>{if(e.key==="~"||(e.code==="Backquote"&&e.shiftKey)){e.preventDefault();const panel=$("#advanced-options");if(panel)setAdvancedPanel(panel.hidden);}});
+$$('.subject-card').forEach(c=>listen(c,"click",()=>openActivity(c.dataset.subject)));
+listen($("#continue-button"),"click",()=>$("#subjects")?.scrollIntoView({behavior:"smooth"}));
+listen($("#overview-button"),"click",()=>$("#journey")?.scrollIntoView({behavior:"smooth"}));
+listen($("#lesson-cta"),"click",()=>revealLab(true,false));
+listen($("#modal-close"),"click",closeActivity);
+listen(modal,"click",e=>{if(e.target===modal)closeActivity();});
+listen(content,"click",e=>{const b=e.target.closest(".activity-option");if(!b)return;$$('.activity-option').forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selectedAnswer=Number(b.dataset.answer);if(next)next.disabled=false;if(feedback)feedback.textContent="Answer selected. Check your reasoning, then submit.";});
+listen(next,"click",checkQuestion);
+listen($("#sound-toggle"),"click",e=>{soundEnabled=!soundEnabled;e.currentTarget.setAttribute("aria-pressed",String(soundEnabled));if(!soundEnabled)stopNoseDiveScream();toast(soundEnabled?"Mission sounds on":"Sound muted");});
+listenAll("[data-color]","click",e=>{$$("[data-color]").forEach(x=>{x.classList.remove("selected");x.setAttribute("aria-pressed","false");});e.currentTarget.classList.add("selected");e.currentTarget.setAttribute("aria-pressed","true");config.hullColor=e.currentTarget.dataset.color;resetSimulation();});
+listenAll("[data-fin]","click",e=>{$$("[data-fin]").forEach(x=>x.classList.remove("selected"));e.currentTarget.classList.add("selected");config.fin=e.currentTarget.dataset.fin;resetSimulation();});
+listenAll("[data-nose]","click",e=>{$$("[data-nose]").forEach(x=>x.classList.remove("selected"));e.currentTarget.classList.add("selected");config.nose=e.currentTarget.dataset.nose;resetSimulation();});
+listenAll("[data-config]","change",e=>{config[e.currentTarget.dataset.config]=e.currentTarget.value;resetSimulation();});
+listen($("#mission-target"),"change",e=>{config.destination=e.currentTarget.value;const readout=$("#destination-readout");if(readout)readout.textContent="Target: "+dest().label+" · "+dest().distance;resetSimulation();});
+listen($("#engine-select"),"change",e=>{config.engine=e.currentTarget.value;resetSimulation();});
+listen($("#payload-range"),"input",e=>{config.payload=Number(e.currentTarget.value);updateBuild();resetSimulation();});
+$$("[data-upgrade]").forEach(i=>{const t=i.dataset.upgrade;listen(i.querySelector(".upgrade-buy"),"click",()=>buyUpgrade(t));listen(i.querySelector(".upgrade-refund"),"click",()=>refundUpgrade(t));});
+listen($("#launch-button"),"click",launchRocket);
+listen($("#reset-flight"),"click",resetSimulation);
+listen($("#fast-forward"),"click",e=>{const b=e.currentTarget;b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true"));updateFlightControls();});
+listen($("#devtest-button"),"click",()=>{revealLab(true,true);toast("Developer launch test unlocked");});
+listen(canvas,"click",e=>{if(!sim.launched||sim.exploded)return;const r=canvas.getBoundingClientRect(),p=rocketPosition();if(Math.hypot(e.clientX-r.left-p.x,e.clientY-r.top-p.y)<58)triggerExplosion(false);});
+listen(document,"keydown",e=>{if(e.key==="Escape"&&modal&&!modal.hidden)closeActivity();});
+listen(document,"click",e=>{if(e.target.closest("button,a")&&soundEnabled)audio(clickSound);});
+listen(window,"resize",draw);
+const destinationReadout=$("#destination-readout");if(destinationReadout)destinationReadout.textContent="Target: "+dest().label+" · "+dest().distance;
 updateBuild();updateUpgrades();resetSimulation();
 
