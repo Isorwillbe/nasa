@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081422">
+  <meta name="description" content="Mission Academy helps curious kids learn school subjects by building a mission to space.">
+  <title>Mission Academy | Learn. Build. Launch.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Mission Academy home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>Mission Academy</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a class="nav-link active" href="#mission">My mission</a>
+        <a class="nav-link" href="#subjects">Subjects</a>
+        <a class="nav-link" href="#journey">How it works</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" aria-pressed="false" title="Toggle sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5 3a4.5 4.5 0 0 0-2-3.75v7.5A4.5 4.5 0 0 0 16.5 12Zm0-8.5v2.1a7 7 0 0 1 0 12.8v2.1a9 9 0 0 0 0-17Z"/></svg>
+        </button>
+        <button class="profile-button" type="button" aria-label="Open profile">
+          <span class="avatar avatar-top">MJ</span>
+          <span class="profile-name">Maya</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero section-wrap" id="mission" aria-labelledby="mission-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Mission 01 · In progress</p>
+          <h1 id="mission-title">Ready to make<br><em>history?</em></h1>
+          <p class="hero-lede">Every great mission starts with a question. Today, you’re going to turn yours into a launch plan.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" id="continue-button" type="button">
+              <span>Continue mission</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+            </button>
+            <button class="text-button" id="overview-button" type="button">View mission overview <span>↗</span></button>
+          </div>
+          <div class="mission-meta" aria-label="Mission progress summary">
+            <div class="meta-item"><strong>03</strong><span>missions complete</span></div>
+            <div class="meta-rule"></div>
+            <div class="meta-item"><strong>4.8k</strong><span>stars collected</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="A rendered rocket on a launch pad with a moon in the background">
+          <div class="hero-grid-lines"></div>
+          <div class="moon moon-large"></div>
+          <div class="moon moon-small"></div>
+          <div class="launch-glow"></div>
+          <div class="rocket-wrap">
+            <div class="rocket-flare"></div>
+            <div class="rocket-body">
+              <div class="rocket-nose"></div>
+              <div class="rocket-window"><span></span></div>
+              <div class="rocket-stripe"></div>
+              <div class="rocket-fin rocket-fin-left"></div>
+              <div class="rocket-fin rocket-fin-right"></div>
+              <div class="rocket-engine"></div>
+            </div>
+          </div>
+          <div class="visual-caption"><span class="caption-line"></span><span>Project Horizon</span><small>Oberth Station · 12:48 PM</small></div>
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        </div>
+      </section>
+
+      <section class="mission-status section-wrap" aria-label="Mission status">
+        <div class="status-intro">
+          <span class="status-pulse"></span>
+          <span>Mission status</span>
+        </div>
+        <div class="status-track"><span class="status-track-fill"></span></div>
+        <div class="status-end"><strong id="progress-percent">68%</strong><span>complete</span></div>
+      </section>
+
+      <section class="subjects-section section-wrap" id="subjects" aria-labelledby="subjects-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow eyebrow-muted">Your launch curriculum</p>
+            <h2 id="subjects-title">Space is the <em>classroom.</em></h2>
+          </div>
+          <p class="section-note">Four subjects. One big idea.<br>Build it together.</p>
+        </div>
+
+        <div class="subject-grid">
+          <button class="subject-card subject-featured" type="button" data-subject="math">
+            <span class="card-number">01 / 04</span>
+            <span class="subject-icon icon-orbit" aria-hidden="true"><span></span></span>
+            <span class="card-content"><strong>Math + Science</strong><span>Make the rocket work.</span></span>
+            <span class="card-arrow">↗</span>
+            <span class="card-accent"></span>
+          </button>
+          <button class="subject-card" type="button" data-subject="reading">
+            <span class="card-number">02 / 04</span>
+            <span class="subject-icon icon-book" aria-hidden="true"><span></span></span>
+            <span class="card-content"><strong>Reading + Writing</strong><span>Research like a scientist.</span></span>
+            <span class="card-arrow">↗</span>
+            <span class="card-accent"></span>
+          </button>
+          <button class="subject-card" type="button" data-subject="engineering">
+            <span class="card-number">03 / 04</span>
+            <span class="subject-icon icon-gear" aria-hidden="true"><span></span></span>
+            <span class="card-content"><strong>Engineering + Tech</strong><span>Build what you imagine.</span></span>
+            <span class="card-arrow">↗</span>
+            <span class="card-accent"></span>
+          </button>
+          <button class="subject-card" type="button" data-subject="history">
+            <span class="card-number">04 / 04</span>
+            <span class="subject-icon icon-people" aria-hidden="true"><span></span></span>
+            <span class="card-content"><strong>History + Teamwork</strong><span>Go farther together.</span></span>
+            <span class="card-arrow">↗</span>
+            <span class="card-accent"></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="lesson-section section-wrap" id="journey" aria-labelledby="lesson-title">
+        <div class="lesson-heading">
+          <div>
+            <p class="eyebrow eyebrow-muted">Today’s lesson</p>
+            <h2 id="lesson-title">The <em>rocket equation</em></h2>
+          </div>
+          <div class="lesson-step"><span>Step 03</span><span class="step-dots"><i class="done"></i><i class="done"></i><i class="current"></i><i></i></span><span>of 04</span></div>
+        </div>
+        <div class="lesson-layout">
+          <article class="lesson-card">
+            <div class="lesson-card-top"><span class="mini-icon">∿</span><span>Mini lesson</span><span class="lesson-duration">3 min read</span></div>
+            <h3>More fuel doesn’t always mean more speed.</h3>
+            <p>A rocket has to carry its own fuel. The more fuel it carries, the heavier it gets. Engineers use math to find the sweet spot: enough fuel to push hard, but not so much that the rocket can’t lift itself.</p>
+            <div class="formula"><span class="formula-label">The big idea</span><span class="formula-main">Δv = ve · ln <small>(</small><span>m₀</span><b>/</b><span>mf</span><small>)</small></span><span class="formula-note">change in speed = engine power × smart fuel planning</span></div>
+            <button class="lesson-cta" id="lesson-cta" type="button"><span>Try the simulator</span><span>→</span></button>
+          </article>
+          <aside class="next-up">
+            <p class="eyebrow eyebrow-muted">Up next</p>
+            <div class="next-illustration"><div class="planet planet-one"></div><div class="planet planet-two"></div><div class="trajectory"></div></div>
+            <h3>Build your launch plan</h3>
+            <p>Put the right pieces in the right order, then see if your mission makes it to orbit.</p>
+            <span class="next-label">Interactive activity · 5 min</span>
+          </aside>
+        </div>
+      </section>
+
+      <section class="launch-section section-wrap" id="launch-lab" aria-labelledby="launch-title" hidden>
+        <div class="launch-heading">
+          <div>
+            <p class="eyebrow" id="launch-eyebrow"><span class="eyebrow-dot"></span> All questions complete · Mission ready</p>
+            <h2 id="launch-title">Build your <em>launch.</em></h2>
+            <p class="launch-intro">Tune the rocket, then send it through a real-time flight model. Every choice changes the climb.</p>
+          </div>
+          <div class="launch-readout"><span>Flight computer</span><strong id="flight-status">READY ON PAD</strong><small id="destination-readout">Target: Earth orbit</small></div>
+        </div>
+        <div class="launch-layout">
+          <aside class="build-panel" aria-label="Rocket customization">
+            <div class="panel-kicker">Rocket builder</div>
+            <label class="control-label">Hull color</label>
+            <div class="swatch-row" id="color-options">
+              <button class="color-swatch selected" type="button" data-color="#f3f6eb" style="--swatch:#f3f6eb" aria-label="Ivory hull" aria-pressed="true"></button>
+              <button class="color-swatch" type="button" data-color="#7fc7c9" style="--swatch:#7fc7c9" aria-label="Sea glass hull" aria-pressed="false"></button>
+              <button class="color-swatch" type="button" data-color="#e28c68" style="--swatch:#e28c68" aria-label="Coral hull" aria-pressed="false"></button>
+              <button class="color-swatch" type="button" data-color="#d8b75d" style="--swatch:#d8b75d" aria-label="Gold hull" aria-pressed="false"></button>
+            </div>
+            <label class="control-label">Fin profile</label>
+            <div class="choice-row" id="fin-options">
+              <button class="choice-button selected" type="button" data-fin="delta" aria-pressed="true">Delta</button>
+              <button class="choice-button" type="button" data-fin="swept" aria-pressed="false">Swept</button>
+              <button class="choice-button" type="button" data-fin="wide" aria-pressed="false">Wide</button>
+            </div>
+            <label class="control-label">Nose profile</label>
+            <div class="choice-row" id="nose-options">
+              <button class="choice-button selected" type="button" data-nose="shuttle" aria-pressed="true">Shuttle</button>
+              <button class="choice-button" type="button" data-nose="needle" aria-pressed="false">Needle</button>
+              <button class="choice-button" type="button" data-nose="cargo" aria-pressed="false">Cargo</button>
+            </div>
+            <label class="control-label" for="mission-target">Mission destination</label>
+            <select class="engine-select" id="mission-target">
+              <option value="earthOrbit">Earth orbit · 400 km</option>
+              <option value="moon">Moon · 384,400 km</option>
+              <option value="mars">Mars · 225 million km</option>
+              <option value="jupiter">Jupiter · 628 million km</option>
+            </select>
+            <div class="customization-section" aria-label="Advanced rocket customization">
+              <div class="customization-heading"><span>Advanced systems</span><small>10 more choices</small></div>
+              <div class="customization-grid">
+                <label class="customization-field">Surface finish<select data-config="finish"><option value="matte">Matte alloy</option><option value="gloss">Gloss ceramic</option><option value="carbon">Carbon weave</option></select></label>
+                <label class="customization-field">Winglets<select data-config="winglet"><option value="standard">Standard</option><option value="active">Active trim</option><option value="micro">Micro fins</option></select></label>
+                <label class="customization-field">Heat shield<select data-config="heatshield"><option value="ceramic">Ceramic tile</option><option value="ablative">Ablative coat</option><option value="carbon">Carbon panel</option></select></label>
+                <label class="customization-field">Nozzle<select data-config="nozzle"><option value="sea">Sea-level</option><option value="vacuum">Vacuum bell</option><option value="highThrust">High-thrust</option></select></label>
+                <label class="customization-field">Landing gear<select data-config="landingGear"><option value="standard">Standard</option><option value="reinforced">Reinforced</option><option value="lightweight">Lightweight</option></select></label>
+                <label class="customization-field">Antenna<select data-config="antenna"><option value="short">Short mast</option><option value="relay">Relay mast</option><option value="flush">Flush mount</option></select></label>
+                <label class="customization-field">Windows<select data-config="windows"><option value="panoramic">Panoramic</option><option value="compact">Compact</option><option value="science">Science array</option></select></label>
+                <label class="customization-field">Boosters<select data-config="booster"><option value="standard">Standard pair</option><option value="extended">Extended pair</option><option value="compact">Compact pair</option></select></label>
+                <label class="customization-field">Payload bay<select data-config="payloadBay"><option value="science">Science bay</option><option value="cargo">Cargo bay</option><option value="empty">Empty bay</option></select></label>
+                <label class="customization-field">Guidance<select data-config="guidance"><option value="basic">Basic computer</option><option value="precision">Precision nav</option><option value="autonomous">Autonomous</option></select></label>
+              </div>
+            </div>
+            <label class="control-label" for="engine-select">Engine core</label>
+            <select class="engine-select" id="engine-select">
+              <option value="scout">Scout · balanced climb</option>
+              <option value="heavy">Heavy · max thrust</option>
+              <option value="precision">Precision · fuel saver</option>
+            </select>
+            <label class="control-label" for="payload-range">Payload <output id="payload-value" for="payload-range">600 kg</output></label>
+            <input id="payload-range" class="payload-range" type="range" min="0" max="1800" step="100" value="600">
+            <div class="build-facts"><span><small>Dry mass</small><strong id="dry-mass">1,200 kg</strong></span><span><small>Fuel load</small><strong id="fuel-load">6,500 kg</strong></span></div>
+            <div class="upgrade-panel" id="upgrade-panel" aria-label="Rocket upgrades">
+              <div class="upgrade-heading"><span>Flight upgrades</span><strong><span id="star-count">4,800</span> stars</strong></div>
+              <div class="upgrade-list">
+                <div class="upgrade-item" data-upgrade="thrust">
+                  <div><strong>Vector turbopump</strong><small class="upgrade-tier">Tier 0 / 3 · Ready</small><small class="upgrade-effect">More thrust · faster liftoff and acceleration</small></div>
+                  <div class="upgrade-actions"><button class="upgrade-buy" type="button"><span>1,200</span><span>Buy</span></button><button class="upgrade-refund" type="button" hidden>Refund</button></div>
+                </div>
+                <div class="upgrade-item" data-upgrade="fuel">
+                  <div><strong>Extended propellant</strong><small class="upgrade-tier">Tier 0 / 3 · Ready</small><small class="upgrade-effect">More fuel · longer powered flight</small></div>
+                  <div class="upgrade-actions"><button class="upgrade-buy" type="button"><span>1,000</span><span>Buy</span></button><button class="upgrade-refund" type="button" hidden>Refund</button></div>
+                </div>
+                <div class="upgrade-item" data-upgrade="shield">
+                  <div><strong>Thermal guidance tiles</strong><small class="upgrade-tier">Tier 0 / 3 · Ready</small><small class="upgrade-effect">Less drag · better efficiency and altitude</small></div>
+                  <div class="upgrade-actions"><button class="upgrade-buy" type="button"><span>800</span><span>Buy</span></button><button class="upgrade-refund" type="button" hidden>Refund</button></div>
+                </div>
+              </div>
+            </div>
+            <button class="button button-primary launch-button" id="launch-button" type="button"><span>Launch rocket</span><span>↑</span></button>
+            <button class="fast-forward-button" id="fast-forward" type="button" aria-pressed="false" disabled><span class="fast-forward-icon" aria-hidden="true">»</span><span class="fast-forward-label">Fast forward</span><small class="fast-forward-rate">3x</small></button>
+            <button class="reset-flight" id="reset-flight" type="button">Reset flight</button>
+          </aside>
+          <div class="sim-panel">
+            <div class="sim-topline"><span>Project Horizon · live telemetry</span><span id="sim-time">T+ 00:00</span></div>
+            <canvas id="rocket-canvas" width="840" height="450" role="img" aria-label="Rocket launch simulation sky view"></canvas>
+            <div class="telemetry" aria-live="polite">
+              <div><small>Altitude</small><strong id="telemetry-altitude">0 m</strong></div>
+              <div><small>Velocity</small><strong id="telemetry-velocity">0 m/s</strong></div>
+              <div><small>Fuel</small><strong id="telemetry-fuel">100%</strong></div>
+              <div><small>Peak</small><strong id="telemetry-peak">0 m</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing-banner section-wrap" aria-label="Mission encouragement">
+        <div class="banner-copy"><span class="banner-orbit"></span><p>Curiosity is your superpower.</p><h2>Keep looking up.</h2></div>
+        <div class="banner-stars"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="banner-rocket" aria-hidden="true"><div class="tiny-rocket"><i></i><b></b><em></em></div></div>
+      </section>
+    </main>
+
+    <footer class="footer section-wrap">
+      <span>Mission Academy</span><span>Made for the curious · 2024</span><button class="devtest-button" id="devtest-button" type="button" aria-label="Open secret developer launch test">dev test</button>
+    </footer>
+  </div>
+
+  <aside class="advanced-options" id="advanced-options" hidden aria-label="Advanced options">
+    <div class="advanced-options-heading"><span>Flight lab // advanced</span><button id="advanced-close" type="button" aria-label="Close advanced options">×</button></div>
+    <p class="advanced-options-hint">Press ~ anytime to open this panel.</p>
+    <label class="advanced-toggle"><input id="high-performance-toggle" type="checkbox"><span><strong>High performance mode</strong><small>HD rocket textures, layered realistic flames, extra debris, and persistent gibs.</small></span></label>
+    <label class="advanced-toggle"><input id="persistent-gibs-toggle" type="checkbox"><span><strong>Toggle gib despawning</strong><small>Keep rocket fragments visible after the explosion fades.</small></span></label>
+    <label class="advanced-toggle"><input id="screaming-toggle" type="checkbox" checked><span><strong>Toggle screaming</strong><small>Play the synthesized scream during a fuel-out descent.</small></span></label>
+  </aside>
+  <audio id="click-sound" preload="auto" src="assets/click.wav"></audio>
+  <audio id="rocket-sound" preload="auto" src="assets/sentry_rocket.wav"></audio>
+  <audio id="explode-sound" preload="auto" src="assets/sentry_explode.wav"></audio>
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow eyebrow-muted" id="modal-kicker">Interactive activity</p>
+      <h2 id="modal-title">Fuel the mission</h2>
+      <p class="modal-intro">Choose the fuel tank that gives our rocket enough push without weighing it down.</p>
+      <div id="activity-content"></div>
+      <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+      <button class="button button-primary modal-next" id="modal-next" type="button" disabled><span>Check my answer</span><span>→</span></button>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
