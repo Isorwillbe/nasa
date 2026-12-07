@@ -5,7 +5,7 @@ const next = $("#modal-next"), canvas = $("#rocket-canvas"), ctx = canvas.getCon
 const clickSound = $("#click-sound"), rocketSound = $("#rocket-sound"), explodeSound = $("#explode-sound");
 let soundEnabled = true, activeSubject = "math", questionIndex = 0, selectedAnswer = null, toastTimer;
 let devTestMode = false, animationFrame = 0, stars = 4800;
-const advancedOptions = { highPerformance:false, persistentGibs:false, screaming:true };
+const advancedOptions = { highPerformance:false, persistentGibs:false };
 
 const subjectData = {
   math:{kicker:"Math + Science activity",title:"Fuel the mission",intro:"Use numbers, mass, and motion to keep the rocket on a safe flight path.",type:"fuel",questions:[
@@ -74,46 +74,8 @@ function revealLab(scroll,dev){
 
 function resetSimulation(){cancelAnimationFrame(animationFrame);const s=stats();Object.assign(sim,{launched:false,exploded:false,status:"READY ON PAD",phase:"launch",altitude:0,velocity:0,fuel:s.fuel,peak:0,time:0,last:0,camera:0,fuelOut:false,noseDive:0,rotation:0,angularVelocity:0,boosters:false,boosterTime:0,cruise:0,landingFuel:0,explosionTime:0,groundImpact:false,particles:[],gibs:[]});$("#flight-status").textContent=sim.status;$("#launch-button span").textContent="Launch rocket";updateFlightControls();updateTelemetry();draw();}
 function launchRocket(){if(sim.launched&&!sim.exploded)return;resetSimulation();sim.launched=true;sim.velocity=8;sim.status="ASCENDING";sim.last=performance.now();$("#flight-status").textContent=sim.status;$("#launch-button span").textContent="In flight";$("#fast-forward").disabled=false;audio(rocketSound);animationFrame=requestAnimationFrame(run);}
-let screamContext=null,screamOscillator=null,screamGain=null,screamNoise=null,screamNoiseGain=null;
-function startNoseDiveScream(){
-  if(!soundEnabled||!advancedOptions.screaming||screamOscillator)return;
-  const AudioContext=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContext)return;
-  screamContext=screamContext||new AudioContext();
-  if(screamContext.state==="suspended")screamContext.resume();
-  const now=screamContext.currentTime;
-  screamOscillator=screamContext.createOscillator();
-  screamGain=screamContext.createGain();
-  screamOscillator.type="sawtooth";
-  screamOscillator.frequency.setValueAtTime(310,now);
-  screamOscillator.frequency.exponentialRampToValueAtTime(78,now+1.2);
-  screamGain.gain.setValueAtTime(.0001,now);
-  screamGain.gain.exponentialRampToValueAtTime(.12,now+.08);
-  screamGain.gain.setValueAtTime(.09,now+.8);
-  screamOscillator.connect(screamGain).connect(screamContext.destination);
-  screamOscillator.start(now);
-  const buffer=screamContext.createBuffer(1,screamContext.sampleRate*.35,screamContext.sampleRate);
-  const data=buffer.getChannelData(0);
-  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,.35);
-  screamNoise=screamContext.createBufferSource();
-  screamNoiseGain=screamContext.createGain();
-  const filter=screamContext.createBiquadFilter();
-  filter.type="bandpass";filter.frequency.value=900;filter.Q.value=.7;
-  screamNoise.buffer=buffer;screamNoise.loop=true;screamNoiseGain.gain.value=.045;
-  screamNoise.connect(filter).connect(screamNoiseGain).connect(screamContext.destination);
-  screamNoise.start(now);
-}
-function stopNoseDiveScream(){
-  if(!screamContext)return;
-  const now=screamContext.currentTime;
-  if(screamGain)screamGain.gain.exponentialRampToValueAtTime(.0001,now+.12);
-  if(screamNoiseGain)screamNoiseGain.gain.exponentialRampToValueAtTime(.0001,now+.12);
-  if(screamOscillator){try{screamOscillator.stop(now+.14);}catch(e){}screamOscillator=null;}
-  if(screamNoise){try{screamNoise.stop(now+.14);}catch(e){}screamNoise=null;}
-  screamGain=null;screamNoiseGain=null;
-}
-function startNoseDive(){if(sim.fuelOut)return;sim.fuelOut=true;sim.phase="descent";sim.status="FUEL OUT · NOSE DIVE";startNoseDiveScream();toast("Fuel depleted · nose dive engaged.");}
-function triggerExplosion(ground){if(sim.exploded)return;sim.exploded=true;sim.groundImpact=ground;sim.status=ground?"GROUND IMPACT":"VEHICLE BREAKUP";sim.explosionTime=0;const p=rocketPosition();sim.explosionX=p.x;sim.explosionY=ground?cameraFrame().horizon-15:p.y;stopNoseDiveScream();audio(explodeSound);rocketSound.pause();rocketSound.currentTime=0;const colors=["#ffd477","#ef785c","#dceceb","#e8eee1"];sim.particles=Array.from({length:32},(_,i)=>{const a=Math.PI*2*i/32+Math.random()*.2,v=60+Math.random()*170;return{x:sim.explosionX,y:sim.explosionY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,size:2+Math.random()*5,alpha:1,color:colors[i%4]};});const gc=["#dceceb","#8fa9aa","#263d48","#e8794f","#c9d8d1"],gt=["panel","fin","tile","strut","nozzle"];sim.gibs=Array.from({length:advancedOptions.highPerformance?34:16},(_,i)=>{const a=Math.PI*2*i/16+Math.random()*.16,v=45+Math.random()*135,w=3+Math.random()*7,h=2+Math.random()*9;return{x:sim.explosionX,y:sim.explosionY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-35,width:w,height:h,radius:Math.max(w,h)*.7,mass:.6+Math.random()*2.4,restitution:.26+Math.random()*.28,friction:.42+Math.random()*.34,airDrag:.35+Math.random()*.45,rotation:Math.random()*6.28,spin:(Math.random()-.5)*8,grounded:false,alpha:1,type:gt[i%5],color:gc[i%5]};});$("#flight-status").textContent=sim.status;animationFrame=requestAnimationFrame(run);}
+function startNoseDive(){if(sim.fuelOut)return;sim.fuelOut=true;sim.phase="descent";sim.status="FUEL OUT · NOSE DIVE";toast("Fuel depleted · nose dive engaged.");}
+function triggerExplosion(ground){if(sim.exploded)return;sim.exploded=true;sim.groundImpact=ground;sim.status=ground?"GROUND IMPACT":"VEHICLE BREAKUP";sim.explosionTime=0;const p=rocketPosition();sim.explosionX=p.x;sim.explosionY=ground?cameraFrame().horizon-15:p.y;audio(explodeSound);rocketSound.pause();rocketSound.currentTime=0;const colors=["#ffd477","#ef785c","#dceceb","#e8eee1"];sim.particles=Array.from({length:32},(_,i)=>{const a=Math.PI*2*i/32+Math.random()*.2,v=60+Math.random()*170;return{x:sim.explosionX,y:sim.explosionY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,size:2+Math.random()*5,alpha:1,color:colors[i%4]};});const gc=["#dceceb","#8fa9aa","#263d48","#e8794f","#c9d8d1"],gt=["panel","fin","tile","strut","nozzle"];sim.gibs=Array.from({length:advancedOptions.highPerformance?34:16},(_,i)=>{const a=Math.PI*2*i/16+Math.random()*.16,v=45+Math.random()*135,w=3+Math.random()*7,h=2+Math.random()*9;return{x:sim.explosionX,y:sim.explosionY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-35,width:w,height:h,radius:Math.max(w,h)*.7,mass:.6+Math.random()*2.4,restitution:.26+Math.random()*.28,friction:.42+Math.random()*.34,airDrag:.35+Math.random()*.45,rotation:Math.random()*6.28,spin:(Math.random()-.5)*8,grounded:false,alpha:1,type:gt[i%5],color:gc[i%5]};});$("#flight-status").textContent=sim.status;animationFrame=requestAnimationFrame(run);}
 function updateRocketRotation(dt){
   const falling=sim.phase==="descent"||sim.phase==="landing";
   const airflow=Math.min(4,sim.velocity/55);
@@ -257,7 +219,25 @@ function rocketPosition(){const w=canvas.clientWidth||840,h=canvas.clientHeight|
 function updateTelemetry(){const s=stats(),displayVelocity=sim.altitude<=0||sim.groundImpact?0:sim.velocity;$("#telemetry-altitude").textContent=num(sim.altitude)+" m";$("#telemetry-velocity").textContent=Math.round(displayVelocity)+" m/s";$("#telemetry-fuel").textContent=(s.fuel?Math.round(sim.fuel/s.fuel*100):0)+"%";$("#telemetry-peak").textContent=num(sim.peak)+" m";$("#sim-time").textContent="T+ "+String(Math.floor(sim.time/60)).padStart(2,"0")+":"+String(Math.floor(sim.time%60)).padStart(2,"0");}
 function updateFlightControls(){const b=$("#fast-forward");b.disabled=!sim.launched||sim.exploded||sim.phase==="arrived";b.querySelector(".fast-forward-label").textContent=b.getAttribute("aria-pressed")==="true"?"Fast forward engaged · 3x":"Fast forward";}
 
-function sky(w,h,f){const g=ctx.createLinearGradient(0,0,0,f.horizon);g.addColorStop(0,"#07131f");g.addColorStop(.5,"#16364a");g.addColorStop(1,"#79aeb0");ctx.fillStyle=g;ctx.fillRect(0,0,w,f.horizon);ctx.fillStyle="#122d36";ctx.fillRect(0,f.horizon,w,h-f.horizon);const backgroundDrift=sim.time*(18+sim.velocity*.18+sim.altitude*.0008);for(let i=0;i<80;i++){ctx.fillStyle="rgba(215,235,229,"+(.2+(i*13%50)/100)+")";ctx.fillRect((i*97+31+backgroundDrift*(.5+(i%3)*.15))%w,(i*53+17+backgroundDrift*.22)%(h*.72),i%7===0?2:1,i%7===0?2:1);}ctx.fillStyle="#e7e3c7";ctx.beginPath();ctx.arc(w*.8,80,32,0,6.28);ctx.fill();}
+function wrap(value,size){return ((value%size)+size)%size;}
+function sky(w,h,f){
+  const g=ctx.createLinearGradient(0,0,0,f.horizon);
+  g.addColorStop(0,"#07131f");g.addColorStop(.5,"#16364a");g.addColorStop(1,"#79aeb0");
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,f.horizon);
+  ctx.fillStyle="#122d36";ctx.fillRect(0,f.horizon,w,h-f.horizon);
+  const verticalScroll=sim.camera*.35+sim.time*(20+Math.max(0,sim.velocity)*.2+sim.altitude*.0015);
+  const lateralDrift=sim.time*(18+sim.velocity*.18+sim.altitude*.0008);
+  const starHeight=Math.max(100,h*.82);
+  for(let i=0;i<80;i++){
+    const parallax=.28+(i%4)*.13;
+    const x=wrap(i*97+31+lateralDrift*(.5+(i%3)*.15),w);
+    const y=wrap(i*53+17-verticalScroll*parallax,starHeight);
+    ctx.fillStyle="rgba(215,235,229,"+(.2+(i*13%50)/100)+")";
+    ctx.fillRect(x,y,i%7===0?2:1,i%7===0?2:1);
+  }
+  const moonY=80-Math.min(h*.38,sim.camera*.012);
+  ctx.fillStyle="#e7e3c7";ctx.beginPath();ctx.arc(w*.8,moonY,32,0,6.28);ctx.fill();
+}
 function speedLines(w,h){
   const altitudeIntensity=Math.min(1,sim.altitude/9000);
   const velocityIntensity=Math.min(1,sim.velocity/900);
@@ -271,7 +251,7 @@ function speedLines(w,h){
   ctx.lineWidth=1;
   for(let i=0;i<count;i++){
     const x=(i*137+drift*(.55+(i%4)*.12))%w;
-    const y=34+(i*71+drift*.18)%Math.max(40,h*.72);
+    const y=34+wrap(i*71-drift*.18,Math.max(40,h*.72));
     const length=5+intensity*(12+(i%5)*5);
     ctx.beginPath();
     ctx.moveTo(x,y);
@@ -288,18 +268,18 @@ function pad(w,h,f){
   ctx.fillRect(w*.27,f.horizon+14,w*.46,6);
   ctx.fillStyle="#2e4b50";
   ctx.fillRect(w*.43,f.horizon-16,w*.14,16);
-  const foregroundShift=(sim.camera*.12+sim.time*(28+sim.velocity*.1))%86;
+  const foregroundShift=sim.camera*.28+sim.time*(52+sim.velocity*.24);
   ctx.strokeStyle="rgba(195,220,205,.28)";
   ctx.lineWidth=1;
   for(let i=0;i<8;i++){
-    const y=f.horizon+24+((i*86+foregroundShift)%(h-f.horizon+100));
+    const y=f.horizon+24+wrap(i*86-foregroundShift,h-f.horizon+100);
     ctx.beginPath();
     ctx.moveTo(0,y);
     ctx.lineTo(w,y);
     ctx.stroke();
   }
   for(let i=-2;i<12;i++){
-    const x=i*w*.12+(foregroundShift*.8%60);
+    const x=i*w*.12+wrap(foregroundShift*.8,60);
     ctx.beginPath();
     ctx.moveTo(w*.5,f.horizon+16);
     ctx.lineTo(x,h+30);
@@ -329,7 +309,7 @@ function drawRealisticFlame(){
   for(let i=0;i<3;i++){const x=-10+i*10,sway=Math.sin(sim.time*18+i*2.3)*5;ctx.beginPath();ctx.moveTo(x-5,84);ctx.bezierCurveTo(x-12,105+sway,x-8,125-sway,x,148);ctx.bezierCurveTo(x+8,125+sway,x+12,105-sway,x+5,84);ctx.closePath();ctx.fill();}
   ctx.restore();
 }
-function drawRocket(x,y,flying){const wing=parts.winglet[config.winglet],shield=parts.heatshield[config.heatshield],win=parts.windows[config.windows],ant=parts.antenna[config.antenna],boost=parts.booster[config.booster];const launchShake=sim.launched&&!sim.fuelOut?Math.max(0,1-sim.time/3.8):0,shakeX=Math.sin(sim.time*52)*2.4*launchShake,shakeY=Math.sin(sim.time*68+1)*1.6*launchShake;ctx.save();ctx.translate(x+shakeX,y+shakeY);ctx.rotate(sim.rotation);const distanceScale=Math.max(.62,1-Math.min(.38,sim.altitude/Math.max(1,dest().target)*.38));ctx.scale(distanceScale,distanceScale);const drop=sim.boosters?Math.min(1,sim.boosterTime*1.7):0;if(!sim.boosters||drop<1){drawBooster(-52-boost[3],26+drop*38,drop,-1);drawBooster(52+boost[3],26+drop*38,drop,1);}ctx.fillStyle=config.hullColor;ctx.beginPath();ctx.moveTo(-26,-40);ctx.quadraticCurveTo(0,-83,26,-40);ctx.lineTo(26,42);ctx.lineTo(-26,42);ctx.closePath();ctx.fill();ctx.strokeStyle="#344c57";ctx.stroke();if(advancedOptions.highPerformance)drawHighDetailRocketTexture();ctx.fillStyle=shield[2];ctx.fillRect(-25,-2,50,10);ctx.fillStyle="rgba(122,222,222,.78)";for(let i=0;i<win[2];i++){ctx.beginPath();ctx.arc(-12+(i%4)*8,16+Math.floor(i/4)*9,3,0,6.28);ctx.fill();}ctx.fillStyle="#435c64";ctx.fillRect(-34,28,68,10);const span=(config.fin==="wide"?44:config.fin==="swept"?35:39)+wing[2];ctx.fillStyle="#70878a";ctx.beginPath();ctx.moveTo(-22,27);ctx.lineTo(-span,56);ctx.lineTo(-25,57);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(22,27);ctx.lineTo(span,56);ctx.lineTo(25,57);ctx.closePath();ctx.fill();ctx.fillStyle="#263d48";ctx.fillRect(-18,40,36,18);ctx.fillStyle="#e8794f";ctx.fillRect(-16,53,10,14);ctx.fillRect(6,53,10,14);ctx.strokeStyle="#78939a";ctx.beginPath();ctx.moveTo(0,-42);ctx.lineTo(0,-42-ant[2]);ctx.stroke();ctx.fillStyle=parts.guidance[config.guidance][3];ctx.beginPath();ctx.arc(0,-46-ant[2],3,0,6.28);ctx.fill();ctx.fillStyle="#e7eee2";ctx.fillRect(-17,64,8,23);ctx.fillRect(9,64,8,23);if(flying&&sim.phase==="launch"&&sim.fuel>0&&!sim.fuelOut){ctx.fillStyle="#ffd477";ctx.beginPath();ctx.moveTo(-12,87);ctx.lineTo(-6,125+Math.sin(sim.time*12)*7);ctx.lineTo(0,87);ctx.fill();ctx.fillStyle="#ef785c";ctx.beginPath();ctx.moveTo(0,87);ctx.lineTo(7,124+Math.cos(sim.time*10)*7);ctx.lineTo(13,87);ctx.fill();}if(advancedOptions.highPerformance&&flying&&sim.fuel>0)drawRealisticFlame();ctx.restore();}
+function drawRocket(x,y,flying){const wing=parts.winglet[config.winglet],shield=parts.heatshield[config.heatshield],win=parts.windows[config.windows],ant=parts.antenna[config.antenna],boost=parts.booster[config.booster];const launchShake=sim.launched?Math.max(0,1-sim.time/3.8):0,flightEnergy=sim.launched&&!sim.exploded?Math.min(1,.18+Math.abs(sim.velocity)/260):0,ambientShake=.35+flightEnergy*1.25,shakeX=Math.sin(sim.time*43)*ambientShake+Math.sin(sim.time*87+1.4)*ambientShake*.32+Math.sin(sim.time*52)*2.4*launchShake,shakeY=Math.sin(sim.time*57+1)*ambientShake*.72+Math.sin(sim.time*71)*ambientShake*.24+Math.sin(sim.time*68+1)*1.6*launchShake;ctx.save();ctx.translate(x+shakeX,y+shakeY);ctx.rotate(sim.rotation);const distanceScale=Math.max(.62,1-Math.min(.38,sim.altitude/Math.max(1,dest().target)*.38));ctx.scale(distanceScale,distanceScale);const drop=sim.boosters?Math.min(1,sim.boosterTime*1.7):0;if(!sim.boosters||drop<1){drawBooster(-52-boost[3],26+drop*38,drop,-1);drawBooster(52+boost[3],26+drop*38,drop,1);}ctx.fillStyle=config.hullColor;ctx.beginPath();ctx.moveTo(-26,-40);ctx.quadraticCurveTo(0,-83,26,-40);ctx.lineTo(26,42);ctx.lineTo(-26,42);ctx.closePath();ctx.fill();ctx.strokeStyle="#344c57";ctx.stroke();if(advancedOptions.highPerformance)drawHighDetailRocketTexture();ctx.fillStyle=shield[2];ctx.fillRect(-25,-2,50,10);ctx.fillStyle="rgba(122,222,222,.78)";for(let i=0;i<win[2];i++){ctx.beginPath();ctx.arc(-12+(i%4)*8,16+Math.floor(i/4)*9,3,0,6.28);ctx.fill();}ctx.fillStyle="#435c64";ctx.fillRect(-34,28,68,10);const span=(config.fin==="wide"?44:config.fin==="swept"?35:39)+wing[2];ctx.fillStyle="#70878a";ctx.beginPath();ctx.moveTo(-22,27);ctx.lineTo(-span,56);ctx.lineTo(-25,57);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(22,27);ctx.lineTo(span,56);ctx.lineTo(25,57);ctx.closePath();ctx.fill();ctx.fillStyle="#263d48";ctx.fillRect(-18,40,36,18);ctx.fillStyle="#e8794f";ctx.fillRect(-16,53,10,14);ctx.fillRect(6,53,10,14);ctx.strokeStyle="#78939a";ctx.beginPath();ctx.moveTo(0,-42);ctx.lineTo(0,-42-ant[2]);ctx.stroke();ctx.fillStyle=parts.guidance[config.guidance][3];ctx.beginPath();ctx.arc(0,-46-ant[2],3,0,6.28);ctx.fill();ctx.fillStyle="#e7eee2";ctx.fillRect(-17,64,8,23);ctx.fillRect(9,64,8,23);if(flying&&sim.phase==="launch"&&sim.fuel>0&&!sim.fuelOut){ctx.fillStyle="#ffd477";ctx.beginPath();ctx.moveTo(-12,87);ctx.lineTo(-6,125+Math.sin(sim.time*12)*7);ctx.lineTo(0,87);ctx.fill();ctx.fillStyle="#ef785c";ctx.beginPath();ctx.moveTo(0,87);ctx.lineTo(7,124+Math.cos(sim.time*10)*7);ctx.lineTo(13,87);ctx.fill();}if(advancedOptions.highPerformance&&flying&&sim.fuel>0)drawRealisticFlame();ctx.restore();}
 function crashSmoke(x,y,t,a){for(let i=0;i<18;i++){const c=i%6,l=Math.floor(i/6),r=(9+i%4*3+l*2)*(.55+a*.45),px=x+(c-2.5)*8*a+Math.sin(t+i)*8,py=y-l*17-c*4,g=ctx.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,"rgba(236,239,218,"+a*.3+")");g.addColorStop(.5,"rgba(111,126,119,"+a*.3+")");g.addColorStop(1,"rgba(24,39,43,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(px,py,r,0,6.28);ctx.fill();}}
 function gibs(a){
   const shield = parts.heatshield[config.heatshield][2];
@@ -388,11 +368,10 @@ function updateFlightControls(){const b=$("#fast-forward");if(!b)return;b.disabl
 function setAdvancedPanel(open){const panel=$("#advanced-options");if(panel)panel.hidden=!open;}
 function listen(node,event,handler){if(node)node.addEventListener(event,handler);}
 function listenAll(selector,event,handler){$$(selector).forEach(node=>listen(node,event,handler));}
-const advancedClose=$("#advanced-close"),highPerformanceToggle=$("#high-performance-toggle"),persistentGibsToggle=$("#persistent-gibs-toggle"),screamingToggle=$("#screaming-toggle");
+  const advancedClose=$("#advanced-close"),highPerformanceToggle=$("#high-performance-toggle"),persistentGibsToggle=$("#persistent-gibs-toggle");
 listen(advancedClose,"click",()=>setAdvancedPanel(false));
 listen(highPerformanceToggle,"change",e=>{advancedOptions.highPerformance=e.target.checked;if(e.target.checked)advancedOptions.persistentGibs=true;if(persistentGibsToggle)persistentGibsToggle.checked=advancedOptions.persistentGibs;toast(e.target.checked?"High performance mode on":"High performance mode off");});
 listen(persistentGibsToggle,"change",e=>{advancedOptions.persistentGibs=e.target.checked;toast(e.target.checked?"Gibs will persist":"Gibs will fade normally");});
-listen(screamingToggle,"change",e=>{advancedOptions.screaming=e.target.checked;if(!e.target.checked)stopNoseDiveScream();toast(e.target.checked?"Descent screaming on":"Descent screaming off");});
 listen(document,"keydown",e=>{if(e.key==="~"||(e.code==="Backquote"&&e.shiftKey)){e.preventDefault();const panel=$("#advanced-options");if(panel)setAdvancedPanel(panel.hidden);}});
 $$('.subject-card').forEach(c=>listen(c,"click",()=>openActivity(c.dataset.subject)));
 listen($("#continue-button"),"click",()=>$("#subjects")?.scrollIntoView({behavior:"smooth"}));
@@ -402,7 +381,7 @@ listen($("#modal-close"),"click",closeActivity);
 listen(modal,"click",e=>{if(e.target===modal)closeActivity();});
 listen(content,"click",e=>{const b=e.target.closest(".activity-option");if(!b)return;$$('.activity-option').forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selectedAnswer=Number(b.dataset.answer);if(next)next.disabled=false;if(feedback)feedback.textContent="Answer selected. Check your reasoning, then submit.";});
 listen(next,"click",checkQuestion);
-listen($("#sound-toggle"),"click",e=>{soundEnabled=!soundEnabled;e.currentTarget.setAttribute("aria-pressed",String(soundEnabled));if(!soundEnabled)stopNoseDiveScream();toast(soundEnabled?"Mission sounds on":"Sound muted");});
+listen($("#sound-toggle"),"click",e=>{soundEnabled=!soundEnabled;e.currentTarget.setAttribute("aria-pressed",String(soundEnabled));toast(soundEnabled?"Mission sounds on":"Sound muted");});
 listenAll("[data-color]","click",e=>{$$("[data-color]").forEach(x=>{x.classList.remove("selected");x.setAttribute("aria-pressed","false");});e.currentTarget.classList.add("selected");e.currentTarget.setAttribute("aria-pressed","true");config.hullColor=e.currentTarget.dataset.color;resetSimulation();});
 listenAll("[data-fin]","click",e=>{$$("[data-fin]").forEach(x=>x.classList.remove("selected"));e.currentTarget.classList.add("selected");config.fin=e.currentTarget.dataset.fin;resetSimulation();});
 listenAll("[data-nose]","click",e=>{$$("[data-nose]").forEach(x=>x.classList.remove("selected"));e.currentTarget.classList.add("selected");config.nose=e.currentTarget.dataset.nose;resetSimulation();});
