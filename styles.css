@@ -360,5 +360,31 @@ h2 { font-size: clamp(33px, 4vw, 51px); line-height: .98; letter-spacing: -.065e
 .advanced-toggle { display: grid; grid-template-columns: 16px 1fr; gap: 9px; padding: 10px 0; border-top: 1px solid rgba(145, 212, 208, .16); cursor: pointer; }
 .advanced-toggle input { accent-color: #7fc7c9; margin-top: 2px; }
 .advanced-toggle strong, .advanced-toggle small { display: block; }
+
+/* Mission AI question console. The browser talks only to the local/server API route. */
+.ask-section { padding: 86px 0 42px; }
+.ask-card { display: grid; grid-template-columns: .9fr 1.1fr; gap: 12px; background: #102b40; color: #eaf4ed; padding: 34px; box-shadow: var(--shadow); }
+.ask-copy { padding: 13px 25px 13px 7px; }
+.ask-copy .eyebrow { color: #91d4d0; }
+.ask-copy h2 { max-width: 390px; margin: 20px 0 14px; color: #f1f6ee; font-size: clamp(32px, 4vw, 48px); line-height: 1; letter-spacing: -.06em; }
+.ask-copy h2 em { color: #7fc7c9; }
+.ask-copy > p:not(.eyebrow) { max-width: 370px; color: #acc9c7; font-size: 12px; line-height: 1.7; }
+.ask-suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 25px; }
+.ask-suggestion { border: 1px solid rgba(145, 212, 208, .34); background: rgba(9, 26, 39, .48); color: #c8e2db; padding: 8px 10px; font-size: 10px; text-align: left; transition: border-color .2s, background .2s, transform .2s; }
+.ask-suggestion:hover, .ask-suggestion:focus-visible { border-color: #91d4d0; background: rgba(44, 104, 112, .35); transform: translateY(-2px); }
+.ask-console { align-self: stretch; padding: 20px; background: #f4f8f5; color: var(--ink); border: 1px solid rgba(145, 212, 208, .28); }
+.ask-console label { display: block; margin-bottom: 8px; color: #53706f; text-transform: uppercase; letter-spacing: .12em; font-size: 9px; font-weight: 700; }
+.ask-console textarea { width: 100%; min-height: 116px; resize: vertical; border: 1px solid #cbdcda; background: #fff; color: var(--ink); padding: 12px 13px; font: 500 13px/1.5 "DM Sans", sans-serif; outline: none; }
+.ask-console textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(33, 111, 195, .12); }
+.ask-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 11px; color: #899a9a; font-size: 10px; }
+.ask-form-footer .button { min-width: 166px; justify-content: space-between; }
+.ask-answer { margin-top: 18px; border-left: 3px solid #2e957c; background: #e7f3ed; padding: 13px 15px; }
+.ask-answer-label { display: flex; align-items: center; gap: 8px; color: #277962; text-transform: uppercase; letter-spacing: .1em; font-size: 9px; font-weight: 700; }
+.ask-answer-label .status-pulse { width: 6px; height: 6px; }
+.ask-answer p { margin: 9px 0 0; color: #294e4d; font-size: 13px; line-height: 1.65; white-space: pre-wrap; }
+.ask-error { margin: 13px 0 0; padding: 10px 12px; background: #fff0e8; border-left: 3px solid var(--orange); color: #9c4d38; font-size: 11px; line-height: 1.45; }
+.ask-console.is-busy textarea { opacity: .65; }
+.ask-console.is-busy #ask-submit { opacity: .65; pointer-events: none; }
+@media (max-width: 760px) { .ask-section { padding: 65px 0 30px; }.ask-card { grid-template-columns: 1fr; padding: 23px; }.ask-copy { padding: 4px 0 8px; }.ask-console { padding: 16px; } }
 .advanced-toggle strong { color: #f0f5e9; font: 600 11px "Space Grotesk", sans-serif; }
 .advanced-toggle small { margin-top: 3px; color: #9bb0b0; font-size: 9px; line-height: 1.35; }

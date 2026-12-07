@@ -51,6 +51,41 @@ const sim={launched:false,exploded:false,status:"READY ON PAD",phase:"launch",al
 function audio(a){if(soundEnabled&&a){a.currentTime=0;a.play().catch(()=>{});}}
 function toast(m){$("#toast").textContent=m;$("#toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),2300);}
 function num(n){return Math.round(Math.max(0,n)).toLocaleString();}
+async function askMissionAI(question){
+  const endpoint=window.MISSION_AI_ENDPOINT||"/api/ask";
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question})});
+  let data={};
+  try{data=await response.json();}catch(e){}
+  if(!response.ok||data.error)throw new Error(data.error?.message||"Mission AI is offline. Start the Node server or connect a deployed AI endpoint.");
+  return data.answer||"Mission AI returned an empty answer.";
+}
+function initAskUI(){
+  const form=$("#ask-form"),input=$("#ask-input"),count=$("#ask-count"),answer=$("#ask-answer"),answerText=$("#ask-answer-text"),error=$("#ask-error"),consolePanel=$(".ask-console"),submit=$("#ask-submit");
+  if(!form||!input)return;
+  const updateCount=()=>{if(count)count.textContent=input.value.length+" / 600";};
+  listen(input,"input",updateCount);
+  listenAll(".ask-suggestion","click",e=>{input.value=e.currentTarget.dataset.question||"";updateCount();input.focus();});
+  listen(form,"submit",async e=>{
+    e.preventDefault();
+    const question=input.value.trim();
+    if(!question)return;
+    if(answer)answer.hidden=true;
+    if(error){error.hidden=true;error.textContent="";}
+    if(consolePanel)consolePanel.classList.add("is-busy");
+    if(submit){submit.disabled=true;submit.querySelector("span").textContent="Thinking...";}
+    try{
+      const text=await askMissionAI(question);
+      if(answerText)answerText.textContent=text;
+      if(answer)answer.hidden=false;
+    }catch(err){
+      if(error){error.textContent=err.message||"Mission AI could not answer right now.";error.hidden=false;}
+    }finally{
+      if(consolePanel)consolePanel.classList.remove("is-busy");
+      if(submit){submit.disabled=false;submit.querySelector("span").textContent="Ask Mission AI";}
+    }
+  });
+  updateCount();
+}
 function stats(){const e=engines[config.engine],v=Object.keys(parts).map(k=>parts[k][config[k]]),prod=(a,i=1)=>v.reduce((n,x)=>n*x[i],a);return{thrust:e.thrust*parts.nozzle[config.nozzle][2]*parts.booster[config.booster][2]*(upgrades.thrust?upgradeData.thrust.slice(0,upgrades.thrust).reduce((n,x)=>n*x[1],1):1),dry:e.dry+v.reduce((n,x)=>n+x[0],0)+upgrades.thrust*45+upgrades.fuel*55+upgrades.shield*40,fuel:e.fuel*(upgrades.fuel?upgradeData.fuel.slice(0,upgrades.fuel).reduce((n,x)=>n*x[1],1):1),drag:prod(e.drag)*(upgrades.shield?upgradeData.shield.slice(0,upgrades.shield).reduce((n,x)=>n*x[1],1):1),payload:config.payload*parts.payloadBay[config.payloadBay][2]};}
 function updateBuild(){const s=stats();$("#payload-value").textContent=num(config.payload)+" kg";$("#dry-mass").textContent=num(s.dry)+" kg";$("#fuel-load").textContent=num(s.fuel)+" kg";}
 function updateUpgrades(){$("#star-count").textContent=num(stars);$$("[data-upgrade]").forEach(i=>{const t=i.dataset.upgrade,l=upgrades[t],n=upgradeData[t][l],buy=i.querySelector(".upgrade-buy"),refund=i.querySelector(".upgrade-refund");i.querySelector(".upgrade-tier").textContent=l>=3?"Tier 3 / 3 · Maxed":"Tier "+l+" / 3 · Ready";buy.disabled=!n||stars<n[0];buy.querySelector("span").textContent=n?num(n[0]):"MAX";refund.hidden=!l;i.classList.toggle("maxed",l>=3);});}
@@ -399,5 +434,6 @@ listen(document,"keydown",e=>{if(e.key==="Escape"&&modal&&!modal.hidden)closeAct
 listen(document,"click",e=>{if(e.target.closest("button,a")&&soundEnabled)audio(clickSound);});
 listen(window,"resize",draw);
 const destinationReadout=$("#destination-readout");if(destinationReadout)destinationReadout.textContent="Target: "+dest().label+" · "+dest().distance;
+initAskUI();
 updateBuild();updateUpgrades();resetSimulation();
 

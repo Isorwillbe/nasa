@@ -22,6 +22,7 @@
         <a class="nav-link active" href="#mission">My mission</a>
         <a class="nav-link" href="#subjects">Subjects</a>
         <a class="nav-link" href="#journey">How it works</a>
+        <a class="nav-link" href="#ask-ai">Ask AI</a>
       </nav>
       <div class="topbar-actions">
         <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" aria-pressed="false" title="Toggle sound">
@@ -123,6 +124,36 @@
             <span class="card-arrow">↗</span>
             <span class="card-accent"></span>
           </button>
+        </div>
+      </section>
+
+      <section class="ask-section section-wrap" id="ask-ai" aria-labelledby="ask-title">
+        <div class="ask-card">
+          <div class="ask-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> Mission support // AI</p>
+            <h2 id="ask-title">Ask a <em>space question.</em></h2>
+            <p>Mission AI explains astronomy, rockets, planets, and physics in clear language for curious explorers.</p>
+            <div class="ask-suggestions" aria-label="Suggested questions">
+              <button type="button" class="ask-suggestion" data-question="Why do rockets need stages?">Why do rockets need stages?</button>
+              <button type="button" class="ask-suggestion" data-question="How do astronauts land on the Moon?">How do astronauts land on the Moon?</button>
+              <button type="button" class="ask-suggestion" data-question="What makes a planet have gravity?">What makes a planet have gravity?</button>
+            </div>
+          </div>
+          <div class="ask-console">
+            <form id="ask-form">
+              <label for="ask-input">Your question</label>
+              <textarea id="ask-input" name="question" maxlength="600" rows="4" placeholder="Type a space question for Mission AI..." required></textarea>
+              <div class="ask-form-footer">
+                <span id="ask-count">0 / 600</span>
+                <button class="button button-primary" id="ask-submit" type="submit"><span>Ask Mission AI</span><span>↗</span></button>
+              </div>
+            </form>
+            <div class="ask-answer" id="ask-answer" hidden aria-live="polite">
+              <div class="ask-answer-label"><span class="status-pulse"></span> Mission AI reply</div>
+              <p id="ask-answer-text"></p>
+            </div>
+            <p class="ask-error" id="ask-error" role="alert" hidden></p>
+          </div>
         </div>
       </section>
 
