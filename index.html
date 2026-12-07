@@ -23,6 +23,7 @@
         <a class="nav-link" href="#subjects">Subjects</a>
         <a class="nav-link" href="#journey">How it works</a>
         <a class="nav-link" href="#ask-ai">Ask AI</a>
+        <a class="nav-link" href="#solar-system">Solar system</a>
       </nav>
       <div class="topbar-actions">
         <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" aria-pressed="false" title="Toggle sound">
@@ -154,6 +155,45 @@
             </div>
             <p class="ask-error" id="ask-error" role="alert" hidden></p>
           </div>
+        </div>
+      </section>
+
+      <section class="solar-section section-wrap" id="solar-system" aria-labelledby="solar-title">
+        <div class="solar-heading">
+          <div>
+            <p class="eyebrow eyebrow-muted">Interactive observatory // 3D</p>
+            <h2 id="solar-title">Explore the <em>solar system.</em></h2>
+            <p>Drag to orbit the camera, scroll to zoom, or choose a planet to fly there.</p>
+          </div>
+          <div class="solar-readout" id="solar-readout" aria-live="polite"><strong>Sun</strong><span>Center of our planetary system</span></div>
+        </div>
+        <div class="solar-layout">
+          <div class="solar-viewport" id="solar-viewport">
+            <canvas id="solar-canvas" aria-label="Interactive 3D solar system"></canvas>
+            <div class="solar-help">DRAG · ORBIT &nbsp;&nbsp; WHEEL · ZOOM &nbsp;&nbsp; CLICK · FOCUS</div>
+            <div class="solar-loading" id="solar-loading">Initializing observatory...</div>
+          </div>
+          <aside class="solar-controls" aria-label="Solar system controls">
+            <div class="solar-control-heading"><span>Navigation console</span><span class="solar-live-dot">LIVE</span></div>
+            <div class="solar-control-row">
+              <button type="button" class="solar-action selected" id="solar-reset">Reset view</button>
+              <button type="button" class="solar-action" id="solar-pause">Pause time</button>
+            </div>
+            <label class="solar-speed-label" for="solar-speed">Time speed <output id="solar-speed-value">1 day / sec</output></label>
+            <input id="solar-speed" type="range" min="0" max="3" step="1" value="1" aria-label="Solar system time speed">
+            <div class="solar-planet-list" id="solar-planet-list" aria-label="Focus a planet">
+              <button type="button" data-solar-focus="0">Sun</button>
+              <button type="button" data-solar-focus="1">Mercury</button>
+              <button type="button" data-solar-focus="2">Venus</button>
+              <button type="button" data-solar-focus="3">Earth</button>
+              <button type="button" data-solar-focus="4">Mars</button>
+              <button type="button" data-solar-focus="5">Jupiter</button>
+              <button type="button" data-solar-focus="6">Saturn</button>
+              <button type="button" data-solar-focus="7">Uranus</button>
+              <button type="button" data-solar-focus="8">Neptune</button>
+            </div>
+            <p class="solar-note">Distances are compressed so every world stays easy to visit. Their orbit order and relative motion are preserved.</p>
+          </aside>
         </div>
       </section>
 
@@ -313,5 +353,6 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="script.js?v=buttons-fix"></script>
+  <script src="solar-system.js?v=1"></script>
 </body>
 </html>

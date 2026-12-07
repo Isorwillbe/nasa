@@ -386,5 +386,37 @@ h2 { font-size: clamp(33px, 4vw, 51px); line-height: .98; letter-spacing: -.065e
 .ask-console.is-busy textarea { opacity: .65; }
 .ask-console.is-busy #ask-submit { opacity: .65; pointer-events: none; }
 @media (max-width: 760px) { .ask-section { padding: 65px 0 30px; }.ask-card { grid-template-columns: 1fr; padding: 23px; }.ask-copy { padding: 4px 0 8px; }.ask-console { padding: 16px; } }
+
+.solar-section { padding: 92px 0 78px; }
+.solar-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; padding-bottom: 25px; border-bottom: 1px solid var(--line); }
+.solar-heading h2 { margin: 17px 0 11px; font-size: clamp(34px, 4.2vw, 56px); line-height: .98; letter-spacing: -.065em; }
+.solar-heading > div:first-child > p:last-child { max-width: 430px; margin: 0; color: #70818a; font-size: 12px; line-height: 1.6; }
+.solar-readout { min-width: 210px; padding: 15px 17px; border-left: 2px solid var(--cyan); background: #e6eeee; display: flex; flex-direction: column; gap: 5px; color: #829299; text-transform: uppercase; letter-spacing: .1em; font-size: 9px; }
+.solar-readout strong { color: var(--blue); font: 600 19px "Space Grotesk", sans-serif; text-transform: none; letter-spacing: -.03em; }
+.solar-readout span { line-height: 1.45; }
+.solar-layout { display: grid; grid-template-columns: 1fr 240px; gap: 12px; padding-top: 25px; }
+.solar-viewport { min-height: 510px; position: relative; overflow: hidden; background: #040b16; border: 1px solid #24445a; box-shadow: 0 20px 50px rgba(6, 23, 39, .2); }
+#solar-canvas { display: block; width: 100%; height: 510px; touch-action: none; cursor: grab; }
+#solar-canvas:active { cursor: grabbing; }
+.solar-viewport::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 1px solid rgba(144, 226, 222, .14); box-shadow: inset 0 0 80px rgba(0, 0, 0, .35); }
+.solar-help { position: absolute; z-index: 2; left: 17px; bottom: 15px; color: rgba(180, 225, 216, .72); font: 700 8px "Space Grotesk", sans-serif; letter-spacing: .1em; pointer-events: none; }
+.solar-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #a4dad1; font: 700 10px "Space Grotesk", sans-serif; letter-spacing: .14em; text-transform: uppercase; background: #040b16; transition: opacity .35s ease; pointer-events: none; }
+.solar-loading.ready { opacity: 0; }
+.solar-controls { padding: 18px; color: #b8e7c2; background-color: #101a1c; background-image: repeating-linear-gradient(0deg, rgba(131, 207, 153, .045) 0, rgba(131, 207, 153, .045) 1px, transparent 1px, transparent 4px); border: 1px solid #34504b; box-shadow: inset 0 0 0 1px rgba(152, 208, 159, .08); }
+.solar-control-heading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #45655a; color: #8df1a1; font: 700 9px "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; }
+.solar-live-dot { color: #e6c875; font-size: 8px; }
+.solar-control-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 15px 0 18px; }
+.solar-action, .solar-planet-list button { border: 1px solid #4c6d67; border-radius: 0; background: #172326; color: #bfeec7; font: 700 9px "Courier New", monospace; }
+.solar-action { padding: 9px 5px; }
+.solar-action:hover, .solar-action:focus-visible, .solar-action.selected { border-color: #8df1a1; background: #20352d; color: #e0f6d5; }
+.solar-speed-label { display: flex; justify-content: space-between; gap: 7px; margin-bottom: 7px; color: #8fb6a1; font: 700 8px "Courier New", monospace; text-transform: uppercase; }
+.solar-speed-label output { color: #e6c875; text-transform: none; }
+#solar-speed { width: 100%; margin: 0 0 19px; accent-color: #8df1a1; }
+.solar-planet-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.solar-planet-list button { padding: 8px 4px; }
+.solar-planet-list button:hover, .solar-planet-list button:focus-visible, .solar-planet-list button.selected { border-color: #e6c875; color: #f1da91; background: #3a3020; }
+.solar-note { margin: 19px 0 0; color: #8fb6a1; font: 10px/1.55 "Courier New", monospace; }
+@media (max-width: 900px) { .solar-heading { align-items: flex-start; flex-direction: column; }.solar-readout { width: 100%; }.solar-layout { grid-template-columns: 1fr; }.solar-controls { order: 2; }.solar-viewport { order: 1; } }
+@media (max-width: 600px) { .solar-section { padding: 68px 0 58px; }.solar-viewport, #solar-canvas { min-height: 390px; height: 390px; }.solar-heading h2 { font-size: 38px; }.solar-help { font-size: 7px; left: 10px; bottom: 10px; } }
 .advanced-toggle strong { color: #f0f5e9; font: 600 11px "Space Grotesk", sans-serif; }
 .advanced-toggle small { margin-top: 3px; color: #9bb0b0; font-size: 9px; line-height: 1.35; }
