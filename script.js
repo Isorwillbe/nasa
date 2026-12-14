@@ -6,6 +6,7 @@ const clickSound = $("#click-sound"), rocketSound = $("#rocket-sound"), explodeS
 let soundEnabled = true, activeSubject = "math", questionIndex = 0, selectedAnswer = null, toastTimer;
 let devTestMode = false, animationFrame = 0, stars = 4800;
 const advancedOptions = { highPerformance:false, persistentGibs:false };
+const IGNORED_PROMPT_MARKER = "\\<test>";
 
 const subjectData = {
   math:{kicker:"Math + Science activity",title:"Fuel the mission",intro:"Use numbers, mass, and motion to keep the rocket on a safe flight path.",type:"fuel",questions:[
@@ -34,6 +35,53 @@ const subjectData = {
   ]}
 };
 
+const astronautStories = [
+  {
+    name: "Neil Armstrong",
+    era: "Apollo 11 · 1969",
+    role: "Engineer · test pilot · lunar explorer",
+    source: "https://www.nasa.gov/humans-in-space/astronauts/former-astronauts/former-astronaut-neil-a-armstrong/",
+    body: [
+      "Before Apollo 11, Neil Armstrong learned to fly as a naval aviator and became a research pilot. He tested aircraft that pushed the limits of speed and altitude, building the calm decision-making that spaceflight would demand.",
+      "On July 20, 1969, Armstrong commanded the lunar module Eagle as it descended toward the Moon. He and Buzz Aldrin stepped onto the lunar surface while Michael Collins orbited above in Columbia.",
+      "Armstrong’s story shows how math, engineering, practice, and teamwork turn a difficult journey into a safe mission. The historic step was one moment in a much longer chain of careful preparation."
+    ]
+  },
+  {
+    name: "Sally Ride",
+    era: "STS-7 · 1983",
+    role: "Physicist · mission specialist · educator",
+    source: "https://www.nasa.gov/former-astronaut-sally-ride/",
+    body: [
+      "Sally Ride studied physics and joined NASA’s astronaut class in 1978. Her scientific training helped her prepare for the Space Shuttle’s experiments, robotic arm, and satellite operations.",
+      "On June 18, 1983, Ride launched aboard Space Shuttle Challenger and became the first American woman to fly in space. During the mission, the crew deployed communications satellites and conducted experiments in orbit.",
+      "After leaving NASA, Ride kept making space science welcoming to young people by writing science books and creating educational programs. Her mission continued on Earth: help the next generation ask bigger questions."
+    ]
+  },
+  {
+    name: "Mae Jemison",
+    era: "STS-47 · 1992",
+    role: "Physician · engineer · science mission specialist",
+    source: "https://www.nasa.gov/former-astronaut-mae-c-jemison/",
+    body: [
+      "Mae Jemison connected many subjects into one career. She studied chemical engineering and African American studies, earned a medical degree, worked as a doctor, and served as a Peace Corps medical officer before joining NASA.",
+      "In 1992, Jemison flew aboard Space Shuttle Endeavour as a mission specialist. The crew ran Spacelab-J experiments on topics including motion sickness, frog fertilization, and bone cells in microgravity.",
+      "Jemison’s journey is a reminder that there is no single route to space. Curiosity can move between biology, medicine, engineering, history, and human stories—and all of those subjects can help a mission."
+    ]
+  },
+  {
+    name: "Ellen Ochoa",
+    era: "STS-56 · 1993",
+    role: "Optical-systems engineer · astronaut · leader",
+    source: "https://www.nasa.gov/former-astronaut-ellen-ochoa/",
+    body: [
+      "Ellen Ochoa worked on optical systems that helped computers process and recognize information. Her engineering research became part of the problem-solving toolkit she brought to NASA.",
+      "In 1993, Ochoa flew aboard Space Shuttle Discovery on STS-56 and became the first Hispanic woman to travel to space. The mission studied how the Sun affects Earth and its atmosphere.",
+      "Ochoa later flew four space missions and became the first Hispanic director of Johnson Space Center. Her story connects careful research on Earth with exploration far above it."
+    ]
+  }
+];
+
 const config={hullColor:"#f3f6eb",fin:"delta",nose:"shuttle",engine:"scout",payload:600,finish:"matte",winglet:"standard",heatshield:"ceramic",nozzle:"sea",landingGear:"standard",antenna:"short",windows:"panoramic",booster:"standard",payloadBay:"science",guidance:"basic",destination:"earthOrbit"};
 const engines={scout:{thrust:138000,dry:1200,fuel:6500,burn:245,drag:.42,stability:1},heavy:{thrust:190000,dry:1880,fuel:7800,burn:330,drag:.5,stability:.9},precision:{thrust:122000,dry:1320,fuel:5600,burn:175,drag:.32,stability:1.12}};
 const parts={
@@ -52,6 +100,7 @@ function audio(a){if(soundEnabled&&a){a.currentTime=0;a.play().catch(()=>{});}}
 function toast(m){$("#toast").textContent=m;$("#toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),2300);}
 function num(n){return Math.round(Math.max(0,n)).toLocaleString();}
 async function askMissionAI(question){
+  if(question.includes(IGNORED_PROMPT_MARKER))return null;
   const endpoint=window.MISSION_AI_ENDPOINT||"/api/ask";
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question})});
   let data={};
@@ -75,6 +124,7 @@ function initAskUI(){
     if(submit){submit.disabled=true;submit.querySelector("span").textContent="Thinking...";}
     try{
       const text=await askMissionAI(question);
+      if(text===null)return;
       if(answerText)answerText.textContent=text;
       if(answer)answer.hidden=false;
     }catch(err){
@@ -85,6 +135,25 @@ function initAskUI(){
     }
   });
   updateCount();
+}
+function initAstronautStories(){
+  const backdrop=$("#story-backdrop"),close=$("#story-close"),title=$("#story-title"),kicker=$("#story-kicker"),meta=$("#story-meta"),body=$("#story-body"),source=$("#story-source");
+  if(!backdrop||!close||!title||!body)return;
+  const closeStory=()=>{backdrop.hidden=true;};
+  listenAll("[data-astronaut-story]","click",e=>{
+    const story=astronautStories[Number(e.currentTarget.dataset.astronautStory)];
+    if(!story)return;
+    kicker.textContent="Mission log // real astronaut";
+    title.textContent=story.name;
+    meta.textContent=story.era+" · "+story.role;
+    body.replaceChildren(...story.body.map(paragraph=>{const p=document.createElement("p");p.textContent=paragraph;return p;}));
+    if(source){source.href=story.source;source.textContent="Read the NASA biography ";const arrow=document.createElement("span");arrow.textContent="↗";source.appendChild(arrow);}
+    backdrop.hidden=false;
+    close.focus();
+  });
+  listen(close,"click",closeStory);
+  listen(backdrop,"click",e=>{if(e.target===backdrop)closeStory();});
+  listen(document,"keydown",e=>{if(e.key==="Escape"&&!backdrop.hidden)closeStory();});
 }
 function stats(){const e=engines[config.engine],v=Object.keys(parts).map(k=>parts[k][config[k]]),prod=(a,i=1)=>v.reduce((n,x)=>n*x[i],a);return{thrust:e.thrust*parts.nozzle[config.nozzle][2]*parts.booster[config.booster][2]*(upgrades.thrust?upgradeData.thrust.slice(0,upgrades.thrust).reduce((n,x)=>n*x[1],1):1),dry:e.dry+v.reduce((n,x)=>n+x[0],0)+upgrades.thrust*45+upgrades.fuel*55+upgrades.shield*40,fuel:e.fuel*(upgrades.fuel?upgradeData.fuel.slice(0,upgrades.fuel).reduce((n,x)=>n*x[1],1):1),drag:prod(e.drag)*(upgrades.shield?upgradeData.shield.slice(0,upgrades.shield).reduce((n,x)=>n*x[1],1):1),payload:config.payload*parts.payloadBay[config.payloadBay][2]};}
 function updateBuild(){const s=stats();$("#payload-value").textContent=num(config.payload)+" kg";$("#dry-mass").textContent=num(s.dry)+" kg";$("#fuel-load").textContent=num(s.fuel)+" kg";}
@@ -435,5 +504,6 @@ listen(document,"click",e=>{if(e.target.closest("button,a")&&soundEnabled)audio(
 listen(window,"resize",draw);
 const destinationReadout=$("#destination-readout");if(destinationReadout)destinationReadout.textContent="Target: "+dest().label+" · "+dest().distance;
 initAskUI();
+initAstronautStories();
 updateBuild();updateUpgrades();resetSimulation();
 

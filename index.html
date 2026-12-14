@@ -23,6 +23,7 @@
         <a class="nav-link" href="#subjects">Subjects</a>
         <a class="nav-link" href="#journey">How it works</a>
         <a class="nav-link" href="#ask-ai">Ask AI</a>
+        <a class="nav-link" href="#astronaut-stories">Astronaut stories</a>
         <a class="nav-link" href="#solar-system">Solar system</a>
       </nav>
       <div class="topbar-actions">
@@ -155,6 +156,43 @@
             </div>
             <p class="ask-error" id="ask-error" role="alert" hidden></p>
           </div>
+        </div>
+      </section>
+
+      <section class="astronaut-section section-wrap" id="astronaut-stories" aria-labelledby="astronaut-title">
+        <div class="astronaut-heading">
+          <div>
+            <p class="eyebrow eyebrow-muted">Mission logs // real people</p>
+            <h2 id="astronaut-title">Read the stories of <em>real astronauts.</em></h2>
+            <p>Meet explorers who used curiosity, teamwork, and school subjects to reach space.</p>
+          </div>
+          <span class="astronaut-count">04 archived stories</span>
+        </div>
+        <div class="astronaut-grid">
+          <article class="astronaut-card">
+            <span class="astronaut-number">01</span><span class="astronaut-orbit" aria-hidden="true">◌</span>
+            <p class="astronaut-era">Apollo 11 · 1969</p><h3>Neil Armstrong</h3>
+            <p>Engineer, test pilot, and the first person to walk on the Moon.</p>
+            <button class="story-button" type="button" data-astronaut-story="0">Read mission log <span>→</span></button>
+          </article>
+          <article class="astronaut-card">
+            <span class="astronaut-number">02</span><span class="astronaut-orbit" aria-hidden="true">◌</span>
+            <p class="astronaut-era">STS-7 · 1983</p><h3>Sally Ride</h3>
+            <p>Physicist and the first American woman to fly in space.</p>
+            <button class="story-button" type="button" data-astronaut-story="1">Read mission log <span>→</span></button>
+          </article>
+          <article class="astronaut-card">
+            <span class="astronaut-number">03</span><span class="astronaut-orbit" aria-hidden="true">◌</span>
+            <p class="astronaut-era">STS-47 · 1992</p><h3>Mae Jemison</h3>
+            <p>Physician, engineer, and the first African American woman in space.</p>
+            <button class="story-button" type="button" data-astronaut-story="2">Read mission log <span>→</span></button>
+          </article>
+          <article class="astronaut-card">
+            <span class="astronaut-number">04</span><span class="astronaut-orbit" aria-hidden="true">◌</span>
+            <p class="astronaut-era">STS-56 · 1993</p><h3>Ellen Ochoa</h3>
+            <p>Optical-systems engineer and the first Hispanic woman in space.</p>
+            <button class="story-button" type="button" data-astronaut-story="3">Read mission log <span>→</span></button>
+          </article>
         </div>
       </section>
 
@@ -352,6 +390,16 @@
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="story-backdrop" id="story-backdrop" hidden>
+    <section class="story-reader" role="dialog" aria-modal="true" aria-labelledby="story-title">
+      <button class="story-close" id="story-close" type="button" aria-label="Close astronaut story">×</button>
+      <p class="eyebrow eyebrow-muted" id="story-kicker">Mission log</p>
+      <h2 id="story-title">Astronaut story</h2>
+      <p class="story-meta" id="story-meta"></p>
+      <div class="story-body" id="story-body"></div>
+      <a class="story-source" id="story-source" href="#" target="_blank" rel="noreferrer">Read the NASA biography <span>↗</span></a>
+    </section>
+  </div>
   <script src="script.js?v=buttons-fix"></script>
   <script src="solar-system.js?v=1"></script>
 </body>

@@ -1,4 +1,4 @@
-const { answerQuestion } = require("../server");
+const { answerQuestion, isIgnoredPrompt } = require("../server");
 
 function sendError(res, error) {
   console.error(`[Mission AI] ${error.message}`);
@@ -28,6 +28,10 @@ module.exports = async function handler(req, res) {
       error.fix = "Keep the question under 600 characters.";
       error.status = 413;
       throw error;
+    }
+    if (isIgnoredPrompt(question)) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json({ ignored: true });
     }
     const answer = await answerQuestion(question);
     res.setHeader("Cache-Control", "no-store");
